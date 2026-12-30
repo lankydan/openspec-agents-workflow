@@ -1,0 +1,9 @@
+# Per-change working artifacts (investigation notes, review verdicts, divergences).
+# Comment out the next line if your team wants review transcripts committed in git.
+workflow/runs/*
+!workflow/runs/.gitkeep
+
+# OS & editor files
+.DS_Store
+*.swp
+*.swo

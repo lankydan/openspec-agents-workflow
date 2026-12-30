@@ -1,0 +1,38 @@
+schema: spec-driven
+
+# Customize this block for your target repository.
+context: |
+  Tech stack: <fill in language, framework, runtime, database>
+  Architecture: <fill in repo layout, key packages/modules, API style>
+  Testing: <fill in unit, integration, and E2E test commands>
+  Conventions: <fill in coding style, lint/typecheck commands, commit/PR conventions>
+
+rules:
+  proposal:
+    - Trace every claim and constraint back to workflow/runs/<change-id>/investigation.md.
+    - State the problem ("why"), exact user/system behavior changes, and explicit non-goals.
+    - Include a compatibility/contradiction check against existing functionality and openspec/specs/.
+    - Summarize ongoing work that may overlap or conflict (from enabled sources in workflow/context-sources.md).
+  specs:
+    - Express requirement deltas explicitly as ADDED, MODIFIED, or REMOVED.
+    - Write concrete, testable scenarios (happy path, boundaries, error states, edge cases).
+    - Do not introduce requirements that contradict existing specs unless explicitly called out as MODIFIED or REMOVED.
+  design:
+    - Reference existing codebase patterns and modules to reuse before proposing anything new.
+    - Explicitly address YAGNI: note simpler alternatives considered and why any new abstraction is justified.
+    - Include Performance notes (hot paths, query/IO bounds, latency/memory impact where relevant).
+    - Include Security notes (auth/authz boundaries, input validation, data exposure, secrets, dependency risk).
+    - Include Maintainability & Rollback notes (blast radius, migrations, failure modes, observability).
+  tasks:
+    - Order tasks logically from foundational changes to integration and cleanup.
+    - Include an explicit test plan covering unit tests, integration tests (where appropriate), and E2E tests (where appropriate).
+    - Call out any existing brittle or low-value tests to prune or update—do not plan boilerplate/mock-only tests that add no behavioral confidence.
+    - End with targeted verification commands and a full relevant test-suite pass.
+
+operations:
+  apply:
+    guidance:
+      - Implement functional code and planned tests strictly against design.md and tasks.md.
+      - Run focused tests during fix iterations, then run the full relevant suite before handoff.
+      - Never weaken, skip, or delete meaningful tests just to make the suite pass.
+      - Log any necessary departure from the original plan in workflow/runs/<change-id>/divergences.md.
