@@ -1,0 +1,94 @@
+# Per-Agent Model Configuration (Single Source of Truth)
+#
+# Higher-level coordinators, planners, and reviewers use more capable models;
+# implementation, discovery/scout, and mechanical tasks delegate to lesser models.
+#
+# For this POC, `active_profile: helium-poc` keeps every agent on Gemini Helium.
+# Switch `active_profile` (or edit any agent entry below) to change models without
+# touching agent prompts or stage procedures.
+#
+# Note: `.agents/agents/*.md` uses `model: inherit` so Antigravity does not
+# override the active profile; the orchestrator and domain leads pass the
+# resolved `Model` from this file when calling `invoke_subagent`.
+
+active_profile: helium-poc
+
+profiles:
+  # Active POC profile — every role runs on Gemini Helium.
+  helium-poc:
+    description: "POC profile: Gemini Helium across all agents (High for leads/planners/reviewers, Medium for implementer/scouts/mechanical roles)."
+    tiers:
+      capable: "Gemini Helium (High)"
+      standard: "Gemini Helium (Medium)"
+      fast: "Gemini Helium (Low)"
+
+  # Example tiered profile once moving beyond the Helium-only POC.
+  tiered:
+    description: "Example tiered profile: capable models for planning/leads/reviewers, lesser models for implementation and mechanical tasks."
+    tiers:
+      capable: "pro"
+      standard: "flash"
+      fast: "flash_lite"
+
+# Role -> tier mapping (override any individual agent with `model: "<exact-name>"`).
+agents:
+  # Core write agents
+  planner:
+    tier: capable
+    notes: "Drafts OpenSpec artifacts and scoped delta re-plans."
+  implementer:
+    tier: standard
+    notes: "Executes approved tasks.md and runs test-until-pass loops (lesser model than planners/reviewers)."
+  pr-manager:
+    tier: fast
+    notes: "Mechanical gh PR creation, CI log checks, and comment hygiene."
+
+  # Coordinators / Domain Leads
+  investigator:
+    tier: standard
+    notes: "Coordinates parallel read-only discovery and synthesizes investigation.md."
+  pm-reviewer:
+    tier: capable
+    notes: "Domain lead: adjudicates product/ongoing-work conflicts and divergent decisions."
+  swe-reviewer:
+    tier: capable
+    notes: "Domain lead: adjudicates architecture/security/perf/YAGNI trade-offs."
+  qa-reviewer:
+    tier: capable
+    notes: "Domain lead: adjudicates test-pyramid vs. evidence decisions."
+
+  # Leaf Specialists — PM
+  pm-analyst:
+    tier: capable
+    notes: "Requirements, edge cases, and living-spec contradiction analysis."
+  pm-context-scout:
+    tier: fast
+    notes: "Read-only sweep of PRs, issues, branches, and connected context sources."
+
+  # Leaf Specialists — SWE
+  swe-architect:
+    tier: capable
+    notes: "System boundaries, pattern reuse, migration/rollback safety."
+  swe-code-reviewer:
+    tier: capable
+    notes: "Logic correctness, invariants, concurrency, and caller regressions."
+  swe-security:
+    tier: capable
+    notes: "Defensive OWASP/CWE threat modeling and trust-boundary audit."
+  swe-perf:
+    tier: standard
+    notes: "Hot paths, N+1/unbounded IO, latency, and resource bounds."
+  swe-critic:
+    tier: capable
+    notes: "Adversarial YAGNI and simplicity audit."
+
+  # Leaf Specialists — QA & Spec
+  qa-test-auditor:
+    tier: standard
+    notes: "Full test-pyramid audit (unit/integration/E2E sufficiency + pruning low-value tests)."
+  qa-verifier:
+    tier: fast
+    notes: "Mechanical command-output, exit-code, and hygiene verification."
+  spec-verifier:
+    tier: capable
+    notes: "Completeness, correctness, and coherence check against OpenSpec artifacts."

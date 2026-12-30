@@ -1,0 +1,41 @@
+# Stage 4: Implement
+
+**Goal:** Execute the approved OpenSpec change in a **fresh session**, implementing functional code and high-signal tests in a disciplined loop until tests pass, while recording any departures from the original plan.
+
+## Inputs
+
+- `openspec/changes/<change-id>/{proposal.md,specs/,design.md,tasks.md}` (approved after Stage 3 + human sign-off)
+- `openspec/config.yaml` (`operations.apply.guidance`)
+- `workflow/runs/<change-id>/investigation.md`
+- `workflow/runs/<change-id>/reviews/plan-{pm,swe,qa}.md` *(if useful for accepted `MEDIUM`/`LOW` suggestions)*
+- *(On rework rounds after Stage 5 `REJECT`, non-human lead-resolved `DEC-xxx` decisions, or user disagreement on `decisions.md`)*: `workflow/runs/<change-id>/reviews/code-{spec,pm,swe,qa}.md` and relevant entries in `workflow/runs/<change-id>/decisions.md`
+- **Plan-breaking escalation to Delta Re-Plan:** If fixing a Stage 5 finding requires changing specs, public contracts, architecture, or the security model (see triggers in `workflow/stages/review.md`), do **not** hack around it in code—stop and request a scoped **Delta Re-Plan** (`workflow/stages/plan.md`).
+
+## Rules
+
+- Follow **`/opsx:apply` semantics**: work systematically through `tasks.md` and check off completed items (`[x]`).
+- **Keep changes minimal & YAGNI:** Do not introduce unrequested refactors, dead code, speculative abstractions, or unrelated edits.
+- **No test cheating:** Never skip, comment out, add `.only`, or weaken assertions just to turn a red suite green. Fix root causes.
+- **Prune low-value tests** if flagged in plan review or if you spot redundant/mock-only tests directly in the scope of your change.
+- **Track divergences honestly:** Whenever reality forces you to deviate from `design.md`, `specs/`, or `tasks.md`, append a concise entry to `workflow/runs/<change-id>/divergences.md` explaining *what changed*, *why*, and *which persona(s) should re-check it*.
+
+## Steps
+
+1. **Read the approved plan & `openspec/config.yaml`** thoroughly before editing.
+2. **Implement functional code & planned tests** task by task:
+   - Write unit tests for core logic, branches, boundaries, and error paths.
+   - Write integration tests where boundaries (DB, API, auth, wiring) warrant them.
+   - Write E2E tests where critical user journeys warrant them.
+3. **Repeat-until-pass test loop:**
+   - Run targeted tests for the modified area.
+   - On failure: diagnose root cause → fix code (or genuinely buggy test expectation) → re-run.
+   - Repeat until targeted tests pass cleanly.
+4. **Full relevant verification pass:**
+   - Run the full relevant test suite, linter, and typecheck/build commands specified in `tasks.md` / `openspec/config.yaml`.
+   - Confirm `git status` and `git diff --stat` contain no stray files or unintended edits.
+5. **Update tracking artifacts:**
+   - Ensure completed items in `openspec/changes/<change-id>/tasks.md` are checked off.
+   - Update `workflow/runs/<change-id>/divergences.md` (or write `"No divergences from approved plan."`).
+6. **Return concrete evidence (evidence-before-claim gate):**
+   - Exact commands executed, exit codes, pass/fail/skip counts, and summary of changed files.
+   - Do **not** claim completion if any required check failed or was skipped without explicit explanation.
