@@ -25,7 +25,8 @@
 1. **Delegate in parallel** to `qa-test-auditor` and `qa-verifier` (fresh isolated sessions — resolve models from `workflow/models.yaml`; pass only disk artifact paths, `change-id`, `mode`, `round`, and concrete test output in `code` mode). *(If subagent nesting is unavailable, the orchestrator runs them and passes their reports to you.)*
 2. **Synthesize & adjudicate decisively:**
    - **Coverage vs. noise:** If `qa-test-auditor` flags mock-only, duplicate, or trivial tests for removal, keep those deletions actionable (exact `file:line` + test name) rather than hedging.
-   - **Evidence integrity:** **Never override** `qa-verifier`'s `CRITICAL` finding for missing, stale, failing, or fabricated test execution evidence (or `.only`/skipped/weakened tests masking failures).
+   - **Evidence integrity:** **Never override** `qa-verifier`'s `CRITICAL` finding for missing, stale, failing, or fabricated test execution evidence (or `.only`/skipped/weakened tests masking failures, or **unapproved writes to non-local services/datastores during manual testing**).
+- **Optional manual testing:** Never reject a plan or implementation simply because the user did not opt into optional manual testing — only enforce manual test evidence and cleanup when the user opted in.
    - **Confidence separation:** Keep low-confidence `CRITICAL`/`HIGH` findings in `## Open Questions` (non-blocking) rather than silently dropping them.
 3. **Decide when to escalate upfront (`## Decisions Requiring Human Input`):**
    - **Resolve yourself** whenever risk level and test pyramid conventions make the answer clear.

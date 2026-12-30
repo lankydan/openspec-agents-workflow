@@ -28,6 +28,11 @@
      - Ordered implementation tasks (foundations → integration → cleanup).
      - Explicit test plan aligned with the risk-based matrix: sufficient unit tests, justified integration tests, justified E2E tests, and explicit callouts to avoid/remove low-value or mock-only tests.
      - Concrete targeted and full test-suite verification commands.
+     - **Optional Manual Testing Plan (NOT a required gate):**
+       - Describe concretely **how to manually test** the change where possible — **heavily favoring local execution** (running the application directly or in local containers such as Docker Compose).
+       - Specify connected components (local emulators/containers vs. live read-only services) and any **staging/test/dev input data** worth replaying/consuming read-only (e.g., Kafka topics, snapshots, seed fixtures).
+       - **Strict non-local write rule:** Manual tests must **never write to a non-local environment service or datastore** unless the user explicitly approves it — call out and strongly discourage any proposed non-local write (exact target + blast radius + safer local alternative).
+       - **Always include an explicit opt-in question for the user:** *"Should manual testing be executed in Stage 4 for this feature? (`yes` / `no` / custom scope)"* — manual testing is **never** automatically required for every feature.
 
 2. **Validate OpenSpec structure:**
    - Run `openspec validate <change-id> --strict` if `openspec` CLI is installed.

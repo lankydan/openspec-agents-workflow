@@ -11,6 +11,7 @@ This repository uses **OpenSpec** as the single source of truth for specificatio
 5. **Strict read-only reviewer isolation.** Neither domain leads nor specialist reviewers edit repository or external files; only the orchestrator writes `workflow/runs/<change-id>/reviews/*.md` and `workflow/runs/<change-id>/decisions.md`. Leaf specialists have no `invoke_subagent` tool (max recursion depth = 2).
 6. **Minimal, YAGNI changes.** Prefer reusing existing repository patterns and deleting unnecessary code/tests over speculative abstractions or low-value coverage.
 7. **Capped loops.** Auto-revision loops after a `REJECT` verdict are capped at **2 rounds** before escalating to the human.
+8. **Optional, local-first manual testing & non-local write safety.** Plans include concrete manual testing steps where possible and **explicitly ask the user whether to run manual testing** (never a mandatory gate). Heavily favor local execution (containers or direct start), optionally reading staging/test/dev input data (e.g., Kafka topics). **Never write to a non-local service or datastore** unless the user explicitly allows it — call it out and strongly discourage it first.
 
 ## Key Paths
 

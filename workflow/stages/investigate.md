@@ -31,5 +31,5 @@
      - `swe-perf` checklist: hot paths, expected volumes, query/IO bounds, latency constraints.
      - `swe-code-reviewer` checklist: invariants, concurrency/idempotency, error/failure modes.
    - **QA (`workflow/personas/qa.md`):**
-     - `qa-test-auditor` checklist: existing test frameworks/commands, current coverage in touched area, brittle/low-value tests observed, recommended risk-based test matrix (unit / integration / E2E).
+     - `qa-test-auditor` checklist: existing test frameworks/commands, local/container startup & read-only staging/dev input-data options (e.g., Kafka topics) for optional manual testing, current coverage in touched area, brittle/low-value tests observed, recommended risk-based test matrix (unit / integration / E2E).
 3. **Synthesize output:** Return the complete formatted Markdown using `workflow/templates/investigation.md` (if running as a read-only subagent, the orchestrator saves it to `workflow/runs/<change-id>/investigation.md`).

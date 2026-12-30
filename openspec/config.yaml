@@ -28,6 +28,7 @@ rules:
     - Include an explicit test plan covering unit tests, integration tests (where appropriate), and E2E tests (where appropriate).
     - Call out any existing brittle or low-value tests to prune or update—do not plan boilerplate/mock-only tests that add no behavioral confidence.
     - End with targeted verification commands and a full relevant test-suite pass.
+    - Include an optional Manual Testing Plan section describing how to run/test locally (containers or direct app start), connected dependencies (local or live read-only), and any staging/test/dev input data (e.g., Kafka topics). Always state that manual testing is optional (ask the user in the plan whether to run it) and explicitly forbid writing to non-local services/datastores unless the user explicitly approves (strongly discouraged).
 
 operations:
   apply:
@@ -35,4 +36,5 @@ operations:
       - Implement functional code and planned tests strictly against design.md and tasks.md.
       - Run focused tests during fix iterations, then run the full relevant suite before handoff.
       - Never weaken, skip, or delete meaningful tests just to make the suite pass.
+      - When the user opted into manual testing in the plan, run it locally where possible (containers or direct start), using read-only staging/test/dev input data where appropriate, and clean up started processes/containers. Never write to any non-local service/datastore without explicit user approval (call out and strongly discourage).
       - Log any necessary departure from the original plan in workflow/runs/<change-id>/divergences.md.

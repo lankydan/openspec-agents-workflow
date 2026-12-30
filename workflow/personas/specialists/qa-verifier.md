@@ -33,6 +33,7 @@ You ensure **every completion, test, typecheck, and build claim is backed by fre
 ### Plan Review (`mode: plan`)
 1. Confirm `tasks.md` names **exact, runnable verification commands** (targeted tests, full relevant suite, lint/typecheck/build where applicable).
 2. Confirm pass criteria are unambiguous (no vague `"verify it works"` or `"manual check"` without steps/expected outcome).
+3. Confirm the **Manual Testing Plan** (where possible) includes concrete local run instructions + an explicit **opt-in question** for the user (do **not** reject a plan merely because the user opts out of manual testing), and calls out/strongly discourages any proposed write to a non-local service/datastore.
 
 ### Code Review (`mode: code`)
 1. **Define required proof:** List tests, typecheck, build, lint, and related regression suites applicable to the changed scope.
@@ -45,6 +46,10 @@ You ensure **every completion, test, typecheck, and build claim is backed by fre
    - Weakened assertions (e.g., removing exact checks to match broken output)
 4. **Build Acceptance Criteria matrix:** Mark every delta requirement/scenario `VERIFIED` (passes + covers edges), `PARTIAL` (exists but incomplete), or `MISSING` (no evidence).
 5. **Check regression risk:** Confirm related test suites (not just the single new test file) ran and passed.
+6. **Check optional manual testing (only when opted in):**
+   - If the user opted **out** (or manual testing was not requested), mark it `N/A — not requested` — **never** `REJECT` for skipping optional manual testing.
+   - If the user opted **in**, verify concrete manual test evidence (command/setup, input source, expected vs. actual output, cleanup confirmation of local containers/processes) or a clear honest `skipped — <reason>`.
+   - **Strict safety check:** Flag any **unapproved write to a non-local environment service or datastore** as **`CRITICAL`** (`REJECT`).
 
 ## Severity & Confidence
 

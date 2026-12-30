@@ -27,6 +27,7 @@
    - **Key Changes & Design Decisions:** distilled from `design.md` (including YAGNI trade-offs & security/perf notes).
    - **Plan Divergences:** copied from `divergences.md` (or "None").
    - **Verification Evidence:** exact test/lint/build commands + pass counts from Stage 4.
+   - **Manual Testing:** concrete results + cleanup confirmation if opted in (`not requested in plan` or `skipped — <reason>` otherwise; note explicitly if any user-approved non-local write occurred).
    - **Multi-Persona Review Summary:** verdict table for `spec`, `pm`, `swe`, `qa` + any accepted `MEDIUM`/`LOW` follow-ups.
    - **Checklist:** note whether `openspec validate <change-id> --strict` passed.
 3. Run `gh pr create --title "<concise title>" --body-file <tmp-body>` (clean up any temp body file afterward).

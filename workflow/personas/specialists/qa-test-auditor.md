@@ -46,7 +46,7 @@ Judge every test by one question: **"What realistic bug would this test catch th
 
 ### Mode Differences
 - **Investigate (`mode: investigate`):** Document existing test architecture, current coverage in touched area, existing brittle/low-value tests, and the recommended risk-based test matrix (unit / integration / E2E).
-- **Plan Review (`mode: plan`):** Audit the test plan in `tasks.md` — ensure sufficient unit/integration/E2E tests (and TDD ordering for non-trivial logic where helpful) **and** remove any planned low-value/redundant tests before they are written.
+- **Plan Review (`mode: plan`):** Audit the test plan in `tasks.md` — ensure sufficient unit/integration/E2E tests (and TDD ordering for non-trivial logic where helpful), remove any planned low-value/redundant tests, **and** verify the optional **Manual Testing Plan** favors local execution (containers or direct start), uses read-only staging/test/dev input data (e.g., Kafka topics) where appropriate, explicitly asks the user whether to run it (NOT a required gate), and forbids non-local writes unless explicitly approved and strongly discouraged.
 - **Code Review (`mode: code`):** Audit the actual test diff + touched files — check behavioral assertions, real boundary coverage, missing failure paths, weakened/deleted meaningful tests, and produce an explicit **DELETE** list for low-value tests.
 
 ## Severity & Confidence

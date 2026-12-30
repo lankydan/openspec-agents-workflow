@@ -51,6 +51,7 @@
 - Unit: `<framework + command>`
 - Integration: `<framework + command | none>`
 - E2E: `<framework + command | none>`
+- Local / Manual runtime: `<how to start app/containers (e.g., docker compose, CLI), local/live read-only dependencies, and staging/test/dev input data sources (e.g., Kafka topics, snapshots) | unknown>`
 
 ### Existing Coverage in Touched Area
 - `<test file>` — <behaviors covered>

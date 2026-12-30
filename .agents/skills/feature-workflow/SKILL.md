@@ -44,11 +44,11 @@ Before invoking **any** subagent:
      - If any lead populates `## Decisions Requiring Human Input`, surface those specific decisions to the user right away.
      - Otherwise, if any consolidated verdict is `REJECT` (`CRITICAL` or `HIGH`) **or** a lead resolved a divergent non-human decision requiring plan updates, and `round < 2`: invoke `planner` to update the plan and record `plan-revisions.md`, then re-run Stage 3 (`round: 2`) in **fresh** contexts.
      - If any verdict is still `REJECT` on `round: 2`: **stop and escalate to the user** with both positions summarized.
-   - **Initial plan checkpoint (Stage 3 → 4):** Present the plan summary and consolidated verdict table for **one-time initial plan approval** before Stage 4. Do **not** pause separately to review `decisions.md` or sync OpenSpec here — any `pending` `DEC-xxx` entries carry forward to the **single batched Stage 5 → 6 gate**.
+   - **Initial plan checkpoint (Stage 3 → 4):** Present the plan summary, consolidated verdict table, **and the explicit opt-in question for optional manual testing** (sharing the plan's local/container/read-only-input manual test steps; flagging and strongly discouraging any proposed non-local write — never a required gate). Ask for **one-time initial plan approval** before Stage 4. Do **not** pause separately to review `decisions.md` or sync OpenSpec here — any `pending` `DEC-xxx` entries carry forward to the **single batched Stage 5 → 6 gate**.
 
 4. **Stage 4 — Implement** ([implement.md](../../../workflow/stages/implement.md))
-   - Invoke a **fresh** `implementer` subagent with `<change-id>` and approved OpenSpec change paths (no leaked planning chatter), using its lesser model tier from `workflow/models.yaml`.
-   - Confirm concrete test command outputs, exit codes, updated `tasks.md`, and `workflow/runs/<change-id>/divergences.md`.
+   - Invoke a **fresh** `implementer` subagent with `<change-id>`, approved OpenSpec change paths (no leaked planning chatter), and whether the user opted into **manual testing** (local-first; read-only staging/test/dev inputs allowed if planned; **never** write to non-local services/datastores without explicit user approval), using its lesser model tier from `workflow/models.yaml`.
+   - Confirm concrete test command outputs, exit codes, manual testing outcome (if opted in, including cleanup confirmation), updated `tasks.md`, and `workflow/runs/<change-id>/divergences.md`.
 
 5. **Stage 5 — Independent Code Review** ([review.md](../../../workflow/stages/review.md))
    - Invoke `spec-verifier` + the **3 fresh, read-only domain leads** (`pm-reviewer`, `swe-reviewer`, `qa-reviewer`) in parallel with `mode: code`, `round: <1|2>`, `<change-id>`, `workflow/models.yaml`, and Stage 4's exact test execution summary.
