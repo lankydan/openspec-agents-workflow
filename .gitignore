@@ -1,9 +1,5 @@
-# Per-change working artifacts (investigation notes, review verdicts, divergences, decisions).
-# Also covers local-only reflections (workflow/runs/_learning/) when compound_learning.git_tracked is false
-# in workflow/config.yaml. Shared reflections (workflow/learning/) stay tracked when git_tracked is true.
-# Comment out the next line if your team wants working transcripts committed in git.
+# Per-change working artifacts (if tested locally inside this repo)
 workflow/runs/*
-!workflow/runs/.gitkeep
 
 # OS & editor files
 .DS_Store

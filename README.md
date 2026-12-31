@@ -1,77 +1,86 @@
-# openspec-agents
+# openspec-agents-workflow
 
-A reusable multi-agent feature-development workflow built on **OpenSpec**, designed for **Google Antigravity** (App, IDE, and `agy` CLI) with a harness-agnostic `workflow/` core that can later be migrated to other agent platforms.
+A reusable, OpenSpec-native hierarchical multi-agent workflow packaged as a native **Google Antigravity** plugin (`openspec-workflow`), keeping a self-contained, harness-agnostic `workflow/` core inside `plugins/openspec-workflow/workflow/` for straightforward porting to other agent runtimes.
 
-## Architecture
+## Repository Structure
 
-- **`openspec/`** — Standard, unmodified `spec-driven` OpenSpec directory. Your agents call OpenSpec directly (`proposal.md`, delta `specs/`, `design.md`, `tasks.md`, `openspec validate --strict`, `/opsx:archive`) rather than OpenSpec delegating to agents.
-- **`docs/designs/`** — Committed design documents produced by the standalone **`design-workflow`** skill (interactive option exploration, 6-category premise challenge, optional milestone/slice map, separate human approval & commit/PR).
-- **`workflow/`** — Harness-agnostic core:
-  - `config.yaml` — Workflow settings: `compound_learning.git_tracked` (`true` | `false`), `slicing` defaults (`1 slice / 1 PR` default; `2–5` target / `9` cap when sliced), and `design.directory`.
-  - `models.yaml` — Single configurable per-agent model matrix (`active_profile: helium-poc` keeps every agent on **Gemini Helium** for this POC; `capable` tier for leads/planners/reviewers, `standard`/`fast` tiers for implementation, scouts, and mechanical roles).
-  - `context-sources.md` — Pluggable read-only external context registry (GitHub via `gh` enabled for this POC; add Confluence, Jira, Linear, Notion, etc. here).
-  - `references/vertical-slicing.md` — 3-tier sizing guide, Production-Shippability Rule (separate milestone `<change-id>`s vs. shared `<change-id>` sliced `tasks.md`), and closed 5-lens vertical slicing rules.
-  - `personas/` — Overarching domain leads (`designer.md`, `pm.md`, `swe.md`, `qa.md`) + `specialists/` (`pm-analyst`, `pm-context-scout`, `swe-architect`, `swe-code-reviewer`, `swe-security`, `swe-perf`, `swe-critic`, `qa-test-auditor`, `qa-verifier`).
-  - `stages/` — Step-by-step procedures (`design.md`, `investigate.md`, `plan.md`, `review.md`, `implement.md`, `pr.md`, `learning.md`).
-  - `templates/` — Output templates (`design.md`, `investigation.md`, `review.md`, `decisions.md`, `handover.md`, `reflection.md`).
-  - `learning/` — Tracked one-file-per-entry reflection fragments (`reflections/`, `archive/`) used when `compound_learning.git_tracked: true`.
-  - `runs/<change-id>/` — Working artifacts per change (gitignored by default), including `decisions.md`, `handovers/` (concise slice-to-slice handovers), and `runs/_learning/` when `compound_learning.git_tracked: false`.
-- **`.agents/`** — Thin Antigravity wrappers (`agents/`, `skills/feature-workflow/`, `skills/design-workflow/`, `rules/`) containing only frontmatter, tool permissions, and pointers to `workflow/`.
+```text
+openspec-agents/
+├── scripts/
+│   └── install-local.sh                        # Installs/updates ~/.gemini/config/plugins/openspec-workflow/
+└── plugins/
+    └── openspec-workflow/
+        ├── plugin.json                         # Native Antigravity plugin manifest
+        ├── README.md                           # Plugin page documentation (not loaded into agent context)
+        ├── assets/logo.svg                     # Plugin icon
+        ├── rules/AGENTS.md                     # Always-on workflow guardrails
+        ├── agents/*.md                         # 18 subagent definitions (max recursion depth = 2)
+        ├── skills/
+        │   ├── feature-workflow/SKILL.md       # 6-stage OpenSpec feature delivery (auto-bootstraps on first run)
+        │   ├── design-workflow/SKILL.md        # Standalone interactive design workflow
+        │   └── workflow-config/SKILL.md        # View/edit repo overrides or global defaults
+        └── workflow/                           # Harness-agnostic core
+            ├── config.yaml                     # Default compound_learning, slicing, and design settings
+            ├── models.yaml                     # Default per-agent model matrix (helium-poc active)
+            ├── context-sources.md              # Default external context registry (gh enabled)
+            ├── references/
+            │   ├── bootstrap.md                # Silent first-run openspec/ + .gitignore bootstrap
+            │   └── vertical-slicing.md         # 3-tier sizing & Production-Shippability Rule
+            ├── personas/                       # 4 leads (designer, pm, swe, qa) + 9 specialists/
+            ├── stages/                         # 7 stage guides (design, investigate, plan, review, implement, pr, learning)
+            └── templates/                      # 7 templates (openspec-config, design, investigation, review, decisions, handover, reflection)
+```
 
-## Hierarchy (Domain Leads → Isolated Specialists)
+## Installing & Testing in a Separate Repository / Session
 
-Keeping `pm`, `swe`, and `qa` as overarching leads above narrow specialist subagents avoids conflicting feedback/ping-pong while keeping each specialist's context focused and unbiased (bounded at depth 2):
+### 1. Install (or update) the plugin locally
 
-- **`designer` (Lead)** → `pm-context-scout`, `pm-analyst`, `swe-architect`, `swe-critic` *(+ `swe-security`, `swe-perf`, `qa-test-auditor` as scope warrants)* — interactive standalone design (`docs/designs/<design-id>.md`)
-- **`pm-reviewer` (Lead)** → `pm-analyst`, `pm-context-scout`
-- **`swe-reviewer` (Lead)** → `swe-architect`, `swe-code-reviewer`, `swe-security`, `swe-perf`, `swe-critic`
-- **`qa-reviewer` (Lead)** → `qa-test-auditor`, `qa-verifier`
+Run from this repository:
 
-Leads adjudicate disagreements (e.g., `swe-architect` vs. `swe-critic` YAGNI) using shared domain context and only populate **Decisions Requiring Human Input** when a call genuinely requires human judgment. When a lead resolves a point that leaf specialists couldn't decisively settle **and** it **diverges from the original plan**, the orchestrator appends it to the non-git-tracked `workflow/runs/<change-id>/decisions.md` and loops autonomously rather than pausing mid-flight. You review all accumulated `decisions.md` entries **once in a single batch at the Stage 5→6 gate** (before raising the PR). Only **active/kept/agreed notable/significant** decisions are synced back into `openspec/changes/<change-id>/` after your approval.
+```zsh
+./scripts/install-local.sh
+```
 
-## Standalone Design Workflow (`design-workflow`, Optional)
+This syncs `plugins/openspec-workflow/` into `~/.gemini/config/plugins/openspec-workflow/`. Antigravity discovers user plugins under `~/.gemini/config/plugins/` automatically across all sessions (and whenever you tweak prompts in this repo, re-run `./scripts/install-local.sh` to push updates immediately).
 
-For larger, novel, or ambiguous initiatives, run **`design-workflow`** as its own separate session and approval cycle before feature planning. A dedicated **`designer`** lead agent delegates targeted read-only discovery and challenge to leaf specialists, collates all findings into a single mental model, explores 2–3 competing options, runs a 6-category adversarial premise/risk challenge, optionally maps production-shippable milestones or vertical slices, and interactively authors & commits `docs/designs/<design-id>.md` — which can later feed into one or more `feature-workflow` runs.
+### 2. Test in a separate repository session (zero manual setup)
 
-## Feature Workflow (6 Stages — `feature-workflow`)
+1. Create or open your separate test repository in a **new Antigravity session** (App/IDE or `agy /path/to/test-repo`).
+2. **Run a workflow directly** (`openspec/` and `workflow/runs/*` in `.gitignore` are auto-bootstrapped silently on first run if not already present):
+   - **6-Stage Feature Delivery:**
+     > *"Use `feature-workflow` to build `<feature>`."*
+   - **Standalone Design (optional, for larger/ambiguous features):**
+     > *"Use `design-workflow` to explore options and write a design doc for `<feature>`."*
+   - **View or Change Configuration (models, compound learning, slicing, context sources, or repo stack):**
+     > *"Use `workflow-config` to view or change workflow settings."*
 
-1. **Investigate** — Reads hierarchical `AGENTS.md` + recent reflections (+ optional `docs/designs/<design-id>.md`). PM, SWE, and QA lenses gather codebase evidence, existing observability stack, living specs, test harnesses, and ongoing external work → `workflow/runs/<change-id>/investigation.md`.
-2. **Plan** — Drafts standard OpenSpec change artifacts (`openspec/changes/<change-id>/`) including explicit **`## Observability`** notes and **Vertical Slicing** (`1 slice / 1 PR` default for small changes; separate milestone `<change-id>`s archived immediately on merge when production-shippable independently, or slice-grouped `tasks.md` for incremental PRs toward one capability), then validates with `openspec validate <change-id> --strict`.
-3. **Independent Plan Review** — Fresh, read-only domain leads (`pm-reviewer`, `swe-reviewer`, `qa-reviewer`) delegate to isolated specialists in parallel (auditing vertical slicing, observability, security, perf, YAGNI, and test pyramid), adjudicate conflicts, and return consolidated verdicts. Stage 2↔3 loops autonomously (max 2 rounds; divergent decisions logged as `pending` in `decisions.md`). Stage 3→4 pauses once for your **initial plan approval**, delivery mode confirmation, and **optional manual testing** opt-in.
-4. **Implement** — Slice-scoped `implementer` session (fresh per PR/slice, reused across rework rounds within that PR/slice; lesser model tier) executes all slices or `active_slice: S<k>` (consuming `tasks.md` + prior `handovers/S*.md` on `k > 1`), implements code, telemetry, and tests, loops until tests pass, runs **optional local-first manual testing** if opted in (**never** writing to non-local services/datastores without explicit approval), cleans up started processes/containers, logs divergences in `divergences.md`, and writes a concise `handovers/S<k>.md` (`<= 60 lines`) whenever further slices/milestones remain.
-5. **Independent Code Review (+ optional Delta Re-Plan)** — `spec-verifier` (scoped to `S1..Sk` on multi-PR changes) + hierarchical domain leads review `git diff`, telemetry safety (no secrets/PII or unbounded metric cardinality), test outputs, and divergences. Stage 4↔5 loops autonomously (max 2 rework rounds; max **1 scoped Delta Re-Plan**). At the **single batched Stage 5→6 gate**, you review all `pending` `decisions.md` entries; once approved, **only active/kept/agreed notable/significant** entries sync into OpenSpec.
-6. **Raise PR, Archive & Compound Learning** — Opens a PR with `gh`, resolves review threads, archives immediately on merge for single-PR/milestone `<change-id>`s (or after the final slice `Sn` merges for multi-PR shared `<change-id>`s), and captures at most **one reflection fragment** (`workflow/stages/learning.md`) when a real surprise occurred.
+### What lives in the plugin vs. your target test repository
 
-## Compound Learning (`workflow/config.yaml`)
+| Location | Contents |
+| :--- | :--- |
+| **Plugin (`~/.gemini/config/plugins/openspec-workflow/`)** | All 18 agents, 3 skills, `rules/AGENTS.md`, personas, stage guides, templates, slicing reference, and default `config.yaml` / `models.yaml` / `context-sources.md` |
+| **Target repo (`<your-test-repo>/`)** | `openspec/` (`config.yaml`, `specs/`, `changes/`), `docs/designs/` (when `design-workflow` is used), `workflow/learning/` (when `git_tracked: true` and a reflection is captured), gitignored `workflow/runs/<change-id>/`, and optional overrides in `workflow/{config.yaml,models.yaml,context-sources.md}` |
 
-Follows **INV-1 (*agents propose; humans curate*)** with one-file-per-entry fragments so teammates never hit merge conflicts:
-- `compound_learning.git_tracked: true` *(default)* → writes to `workflow/learning/reflections/` (checked into git & shared across users).
-- `compound_learning.git_tracked: false` → writes to `workflow/runs/_learning/reflections/` (gitignored, local only).
-- Humans periodically promote durable insights into structure (linters/tests/`openspec/config.yaml`) or the **narrowest** hierarchical `AGENTS.md` (service → domain → repo root).
+## Key Capabilities
+
+- **2-Level Domain Hierarchy (`depth <= 2`):** Overarching leads (`designer`, `pm-reviewer`, `swe-reviewer`, `qa-reviewer`) delegate to isolated read-only specialists (`pm-analyst`, `pm-context-scout`, `swe-architect`, `swe-code-reviewer`, `swe-security`, `swe-perf`, `swe-critic`, `qa-test-auditor`, `qa-verifier`) plus `spec-verifier`, adjudicating trade-offs so reviewers never ping-pong.
+- **Deterministic Session Lifecycles & Slice Handovers:** `designer` and `planner` persist across re-executions; `implementer` is scoped to **1 session per PR/slice** (reused across rework within that slice) and writes a `<= 60`-line handover (`workflow/runs/<change-id>/handovers/S<k>.md`) for the next slice's fresh `implementer`; reviewers always run **fresh** every round.
+- **Option A Autonomous Loops & Batched `decisions.md`:** Stage 2↔3 and Stage 4↔5 loop autonomously (`<= 2 rounds`, confidence-gated `REJECT`s, max `1` scoped Delta Re-Plan); divergent lead-resolved decisions are reviewed **once** at the Stage 5→6 gate before syncing active/notable entries into OpenSpec.
+- **3-Tier Vertical Slicing & Multi-PR Strategy:** Defaults to `1 slice, 1 PR`; larger multi-PR work follows the Production-Shippability Rule (Strategy 1 separate milestone `<change-id>`s archived immediately on merge vs. Strategy 2 shared `<change-id>` sliced `tasks.md` archived after the final slice merges).
+- **Observability & Optional Local-First Manual Testing:** Mandatory `## Observability` design/review checks (OWASP A09 + metric cardinality) and opt-in local/container manual testing with a strict block on unapproved non-local writes.
+- **Configurable Compound Learning (`INV-1`):** `compound_learning.git_tracked: true | false` controls tracked (`workflow/learning/reflections/`) vs. gitignored (`workflow/runs/_learning/reflections/`) one-file-per-entry reflections; agents never auto-edit `AGENTS.md`.
 
 ## Prerequisites
 
 - **Google Antigravity** (App, IDE, or `agy` CLI)
-- **Node.js** (v20.19+ recommended)
-- **OpenSpec CLI** *(optional for dry runs, recommended for full workflow)*:
-  ```bash
+- **OpenSpec CLI** *(optional — first-run auto-bootstrap and `planner` fall back cleanly if not installed)*:
+  ```zsh
   npm install -g @fission-ai/openspec@latest
   ```
-- **GitHub CLI (`gh`)** *(used for ongoing-work checks and PR management)*:
-  ```bash
+- **GitHub CLI (`gh`)** *(used for ongoing-work checks and Stage 6 PR management)*:
+  ```zsh
   brew install gh && gh auth login
   ```
-
-## Quick Start
-
-1. Copy `openspec/`, `workflow/`, `.agents/`, and `AGENTS.md` into your target repository (or initialize OpenSpec there with `openspec init` and merge `openspec/config.yaml`).
-2. Fill in the project-specific `context` block in `openspec/config.yaml` (stack, test commands, conventions).
-3. Enable or add any extra read-only context sources (Confluence, Jira, Linear, etc.) in `workflow/context-sources.md`.
-4. Open the repo in Antigravity (or run `agy`) and ask it to run the **`feature-workflow`** skill for a feature or change request.
-
-## Adding External Context Sources
-
-The PM and investigator stages read `workflow/context-sources.md` to discover what platforms you have access to. GitHub (`gh`) is configured by default. To add Confluence, Jira, Linear, Notion, or Slack later, add an entry (CLI command or MCP tool name + what to search + fallback) — no changes to the stage prompts or agents are required.
 
 ## Guidance & Inspiration
 
