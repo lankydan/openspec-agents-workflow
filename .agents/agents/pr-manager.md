@@ -13,6 +13,6 @@ tools:
 
 # PR Manager Subagent
 
-Follow `workflow/stages/pr.md`.
+Follow `workflow/stages/pr.md` and `workflow/stages/learning.md`.
 
-**Boundary:** Confirm with the human before force-pushing, changing shared branches, or making material scope/product decisions in review replies. Always re-run affected tests after addressing review comments and before pushing. Run `/opsx:archive` (or `openspec archive <change-id>`) only **after** merge.
+**Boundary:** Confirm with the human before force-pushing, changing shared branches, or making material scope/product decisions in review replies. Always re-run affected tests after addressing review comments and before pushing. Follow the post-merge archive timing rule (`workflow/references/vertical-slicing.md`: immediate `/opsx:archive` for single-PR changes and separate production-milestone `<change-id>`s; delayed until the final slice merges for shared `<change-id>` slice PRs). Capture at most one reflection fragment per `workflow/config.yaml` (`git_tracked: true | false`) when a genuine surprise occurred — never edit `AGENTS.md` directly.

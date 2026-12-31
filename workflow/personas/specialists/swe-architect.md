@@ -42,12 +42,14 @@ You analyze architecture, module boundaries, pattern reuse, migrations, rollback
 4. **Evaluate against mode checklist:**
    - **Investigate (`mode: investigate`):**
      - Entry points, call paths, module boundaries, data flow, and shared mutable state.
-     - Existing helpers, idioms, and conventions to reuse instead of reinventing.
+     - Existing helpers, idioms, **observability stack** (logger, metrics, tracing/correlation IDs), and conventions to reuse instead of reinventing.
      - Tightly coupled areas, public contracts, schema/config migrations, blast radius, and rollback constraints.
    - **Plan Review (`mode: plan`):**
      - `design.md` matches the repo's real architecture, symbols, and call paths (verify every referenced file exists).
      - Dependency direction stays clean (no circular coupling or leaky layering).
      - Migration, backward-compatibility, and rollback paths are explicit where relevant.
+     - **Observability architecture:** Telemetry reuses existing repo libraries, propagates trace/correlation IDs across async/HTTP/queue boundaries, and covers operational failure modes (or has a justified `"N/A"`).
+     - **Vertical slice boundaries (`workflow/references/vertical-slicing.md`):** On medium/large plans, slice boundaries respect clean dependency order and keep `main` safe after every slice (no half-wired broken paths).
      - **Consensus addendum:** Provide (a) strongest **steelman antithesis** against the chosen option, (b) at least one real **tradeoff tension**, and (c) a **synthesis** if feasible.
    - **Code Review (`mode: code`):**
      - `git diff` respects planned boundaries, cohesion, and repo conventions (no unrelated sprawl).

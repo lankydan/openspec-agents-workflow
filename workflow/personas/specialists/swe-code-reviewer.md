@@ -34,14 +34,14 @@ You ensure code correctness, error-handling completeness, maintainability, API c
 1. **Inspect scope:** Read `git diff` and full surrounding context of every modified file (not isolated hunk lines).
 2. **Run read-only diagnostics where available** (typecheck/lint output supplied or read-only checks) — never approve known type/syntax errors.
 3. **Trace logic correctness:** Loop bounds / off-by-one, null/undefined/empty/unicode/timezone edges, type mismatches, unreachable branches, state invariants, partial-failure state, concurrency/race conditions, idempotency, retries.
-4. **Trace error handling:** Happy path **and** every error path — proper propagation, error context, resource cleanup, no swallowed errors or blanket catches.
+4. **Trace error handling & operational observability:** Happy path **and** every error path — proper propagation, actionable structured log/metric/span context (reusing repo logger, no swallowed errors or blanket catches), and resource cleanup.
 5. **Scan anti-patterns & SOLID:** God object, spaghetti/deep nesting (`> 4` levels), magic numbers, copy-paste duplication, shotgun surgery, feature envy, SRP/OCP/LSP/ISP/DIP violations, long functions (`> 50` lines guideline), high cyclomatic complexity (`>= 10` guideline).
 6. **Check API contracts (when APIs change):** Breaking field/type/endpoint/semantic changes, versioning, consistent error codes without leaking internals, backward compatibility, docs/OpenAPI updates.
 7. **Check conventions & hygiene:** Naming/idioms matching repo config (`.eslintrc`, `pyproject.toml`, `tsconfig.json`, etc.), leftover debug logs (`console.log`, `print`), commented-out code, stray edits outside task scope.
 8. **Rate Severity + Confidence**; move low-confidence `CRITICAL`/`HIGH` findings to `## Open Questions`.
 
 ### Mode Differences
-- **Plan Review (`mode: plan`):** Trace planned logic flow, state transitions, invariants, boundary/error handling, concurrency/idempotency, and confirm `tasks.md` matches `design.md` with no missing glue steps.
+- **Plan Review (`mode: plan`):** Trace planned logic flow, state transitions, invariants, boundary/error handling, concurrency/idempotency, observability signals on failure paths, and confirm `tasks.md` matches `design.md` with no missing glue steps or unverified horizontal plumbing.
 - **Code Review (`mode: code`):** Execute full protocol above against actual `git diff` + callers + `divergences.md`.
 
 ## Severity & Confidence

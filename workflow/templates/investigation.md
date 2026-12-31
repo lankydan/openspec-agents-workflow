@@ -3,6 +3,8 @@
 - **Feature / Request:** <concise summary>
 - **Date:** <YYYY-MM-DD>
 - **Base branch / commit:** `<branch>@<sha>`
+- **Approved Design Doc:** `<docs/designs/<design-id>.md | none>`
+- **Prior Learnings Checked:** `<hierarchical AGENTS.md paths + recent active reflections>`
 - **Sources checked:**
   - Local repo & OpenSpec: `<checked | notes>`
   - GitHub (`gh`): `<checked | unavailable — reason>`
@@ -11,6 +13,9 @@
 ## Summary
 
 <3–5 sentences summarizing what needs to change, the main architectural finding, and the top risk or constraint.>
+
+- **Standalone `design-workflow` recommended first?:** `<no | yes — reason (only when large/ambiguous and no approved design doc exists)>`
+- **Vertical slicing candidate?:** `<no (1 slice / 1 PR default) | yes — medium (sub-slices in 1 PR) | yes — large (separate milestone <change-id>s OR multi-PR slices)>`
 
 ## PM Context
 
@@ -44,6 +49,9 @@
 
 ### Correctness, Failure Modes & Maintainability
 - <invariants, error paths, concurrency/idempotency, migrations, blast radius, rollback>
+
+### Existing Observability Stack
+- <logging library/structured format, metrics client/conventions, tracing/correlation-ID propagation, dashboards/alerts — or "None present">
 
 ## QA / Test Context
 

@@ -38,7 +38,7 @@ You convert product scope into **unambiguous, testable acceptance criteria** and
 
 ### Mode Differences
 - **Investigate (`mode: investigate`):** Populate PM behavioral baseline, contradictions, constraints, non-goals, and measurable acceptance criteria.
-- **Plan Review (`mode: plan`):** Audit `proposal.md` + delta `specs/` against `investigation.md` — ensure every requirement is complete, testable, grounded, and non-contradictory (intentional breaking changes marked `MODIFIED`/`REMOVED`).
+- **Plan Review (`mode: plan`):** Audit `proposal.md` + delta `specs/` against `investigation.md` — ensure every requirement is complete, testable, grounded, and non-contradictory (intentional breaking changes marked `MODIFIED`/`REMOVED`). On medium/large plans, check `workflow/references/vertical-slicing.md`: verify each vertical slice delivers an observable end-to-end outcome and that standalone production-shippable milestones use separate `<change-id>`s so living `openspec/specs/` stays truthful to production.
 - **Code Review (`mode: code`):** Re-verify implemented behavior (`git diff` + tests + `divergences.md`) against `proposal.md`, delta `specs/`, and `investigation.md` — catch subtle shifts in defaults, error messages, empty states, or edge-case behavior.
 
 ## Severity & Confidence

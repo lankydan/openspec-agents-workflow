@@ -1,10 +1,12 @@
 # Stage 4: Implement
 
-**Goal:** Execute the approved OpenSpec change in a **fresh session**, implementing functional code and high-signal tests in a disciplined loop until tests pass, while recording any departures from the original plan.
+**Goal:** Execute one PR/slice of the approved OpenSpec change in a **slice-scoped `implementer` session** (fresh at the start of each PR/slice, reused across all rework rounds *within* that PR/slice), implementing functional code and high-signal tests until tests pass, recording plan departures, and producing a concise **slice handover** whenever subsequent slices/milestones remain.
 
 ## Inputs
 
-- `openspec/changes/<change-id>/{proposal.md,specs/,design.md,tasks.md}` (approved after Stage 3 + human sign-off)
+- `openspec/changes/<change-id>/{proposal.md,specs/,design.md,tasks.md}` (approved after Stage 3 + human sign-off) + optional `active_slice` (`all` default, or `S<k>` when shipping 1 slice per PR under Strategy 2)
+- **Prior slice/milestone handovers *(when `k > 1`)*:** `workflow/runs/<change-id>/handovers/S1..S<k-1>.md` (read `S<k-1>.md` first; or `workflow/runs/<prev-change-id>/handovers/M<k-1>.md` under Strategy 1) — pairs with `tasks.md` so you jump directly to landed entrypoints, seams, and test helpers without re-auditing prior slices' code
+- `workflow/config.yaml`, hierarchical `AGENTS.md`, and recent active reflections (`workflow/stages/learning.md`)
 - `openspec/config.yaml` (`operations.apply.guidance`)
 - `workflow/runs/<change-id>/investigation.md`
 - `workflow/runs/<change-id>/reviews/plan-{pm,swe,qa}.md` *(if useful for accepted `MEDIUM`/`LOW` suggestions)*
@@ -26,8 +28,9 @@
 
 ## Steps
 
-1. **Read the approved plan & `openspec/config.yaml`** thoroughly before editing.
-2. **Implement functional code & planned tests** task by task:
+1. **Read context, handover & approved plan:** Read hierarchical `AGENTS.md` + recent reflections for touched modules, `openspec/config.yaml`, any prior `handovers/*.md` (when `k > 1`, trust the handover + `tasks.md` and inspect only the exact entrypoints/seams referenced rather than re-reading all previous slice code), and the approved OpenSpec change before editing.
+2. **Implement functional code, telemetry & planned tests** slice by slice (either all slices, or strictly `active_slice: S<k>` when in multi-PR mode — keeping `main` safe with no broken half-wired paths):
+   - Reuse the repository's existing observability libraries (structured logs without secrets/PII, metrics, trace/correlation-ID propagation).
    - Write unit tests for core logic, branches, boundaries, and error paths.
    - Write integration tests where boundaries (DB, API, auth, wiring) warrant them.
    - Write E2E tests where critical user journeys warrant them.
@@ -41,9 +44,10 @@
 5. **Execute optional manual testing (only if opted in during Stage 3→4 plan approval):**
    - Start local app/containers, connect only to approved local or read-only staging/test/dev inputs, verify readiness, run each planned manual check, capture exact command/expected/actual output, and tear down all started processes/containers.
    - If blocked by missing env/VPN/credentials/docker, report clearly as `"Manual testing skipped — <reason>"` (never fabricate results or fall back to writing to a non-local environment).
-6. **Update tracking artifacts:**
-   - Ensure completed items in `openspec/changes/<change-id>/tasks.md` are checked off.
+6. **Update tracking & slice-handover artifacts:**
+   - Ensure completed items in `openspec/changes/<change-id>/tasks.md` (for `all` or `active_slice: S<k>`) are checked off.
    - Update `workflow/runs/<change-id>/divergences.md` (or write `"No divergences from approved plan."`).
+   - **Write/refresh slice handover (when subsequent slices `S<k+1>..Sn` or deferred milestones `M<k+1>..Mn` remain):** Write `workflow/runs/<change-id>/handovers/S<k>.md` (or `M<k>.md`) using `workflow/templates/handover.md` (`<= 60 lines`: landed summary, exact `file:line` entrypoints/contracts, seams/flags left for `<k+1>`, reusable test/manual harness, and gotchas/divergences). Keep it updated on any Stage 5 rework round in this session.
 7. **Return concrete evidence (evidence-before-claim gate):**
-   - Exact commands executed, exit codes, pass/fail/skip counts, summary of changed files, and manual testing outcome (`not requested` | `passed with evidence + cleanup confirmed` | `failed` | `skipped — <reason>`).
+   - Exact commands executed, exit codes, pass/fail/skip counts, summary of changed files, handover path (if written), and manual testing outcome (`not requested` | `passed with evidence + cleanup confirmed` | `failed` | `skipped — <reason>`).
    - Do **not** claim completion if any required automated check failed or was skipped without explicit explanation.

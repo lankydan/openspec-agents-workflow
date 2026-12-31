@@ -36,7 +36,7 @@ Unless the spec or codebase declares a stricter latency/memory budget, **do NOT 
 1. **Identify hot paths & cardinality:** From `investigation.md`, `design.md`, and callers, estimate invocation frequency and input size (`N`).
 2. **Algorithmic complexity:** Flag `O(n²)` or worse loops, repeated scans/sorts inside loops, and poor data structure choices (e.g., linear list lookup inside a loop instead of a map/set).
 3. **Database & IO bounds:** Flag N+1 queries, missing indexes on filtered/joined columns (when schema is visible), unbounded `SELECT` / missing pagination, synchronous blocking IO on critical/event-loop paths, missing HTTP/DB timeouts, and unbatched sequential external calls.
-4. **Memory, allocations & leaks:** Flag buffering entire large files/responses instead of streaming, unbounded in-memory caches/maps/queues, unclosed connections/streams/listeners, and unnecessary large copies/re-renders (React/Vue).
+4. **Memory, allocations, leaks & telemetry cardinality:** Flag buffering entire large files/responses instead of streaming, unbounded in-memory caches/maps/queues, unclosed connections/streams/listeners, unnecessary large copies/re-renders (React/Vue), and **unbounded high-cardinality metric labels** (e.g., user IDs, request IDs, or raw URLs in metric tags) or heavy hot-path telemetry serialization.
 5. **Check premature optimization:** Flag custom caches, bit-tricks, manual pooling, or complex async fan-outs added without evidence of a real bottleneck.
 6. **Suggest profiling/measurement points** when impact is uncertain rather than guessing.
 

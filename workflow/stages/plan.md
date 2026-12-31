@@ -2,9 +2,13 @@
 
 **Goal:** Produce (or revise) a team-compliant OpenSpec change in `openspec/changes/<change-id>/` that front-loads PM, SWE, and QA requirements so independent review converges quickly.
 
+**Session lifecycle:** A single **`planner` session** persists across the initial Stage 2 run and all subsequent re-executions for `<change-id>` (Stage 3 revision rounds, Stage 5 **Delta Re-Plan**, and Stage 5→6 post-approval OpenSpec sync) so planning context and rejected trade-offs remain intact.
+
 ## Inputs
 
-- User request + `workflow/runs/<change-id>/investigation.md`
+- User request + `workflow/runs/<change-id>/investigation.md` (+ optional committed `docs/designs/<design-id>.md` and optional prior milestone handover `workflow/runs/<prev-change-id>/handovers/M<k-1>.md`)
+- `workflow/config.yaml`, hierarchical `AGENTS.md`, and recent active reflections (`workflow/stages/learning.md`)
+- `workflow/references/vertical-slicing.md`
 - `openspec/config.yaml` and relevant `openspec/specs/`
 - `workflow/personas/{pm,swe,qa}.md` and relevant checklists under `workflow/personas/specialists/`
 - *(On revision rounds only)*: `workflow/runs/<change-id>/reviews/plan-{pm,swe,qa}.md` (consolidated domain-lead verdicts)
@@ -21,11 +25,17 @@
      - Delta requirements explicitly marked `ADDED`, `MODIFIED`, or `REMOVED`.
      - Concrete, testable scenarios covering happy path, boundaries, empty/invalid inputs, and error states.
    - **`design.md` (SWE lens):**
-     - Trace directly to real files/patterns from `investigation.md`.
+     - Trace directly to real files/patterns from `investigation.md` (and `docs/designs/<design-id>.md` when provided).
      - **YAGNI:** note simpler alternatives considered and justify any new abstraction/dependency.
-     - Explicit **Performance**, **Security**, **Correctness / Failure Modes**, and **Maintainability / Rollback** notes.
-   - **`tasks.md` (SWE + QA lens):**
-     - Ordered implementation tasks (foundations → integration → cleanup).
+     - Explicit **Performance**, **Security**, **Correctness / Failure Modes**, **Observability** (structured logs without secrets/PII, metrics/SLOs, trace/correlation-ID propagation across boundaries, alerts/dashboards — or justified `"N/A — <reason>"`), and **Maintainability / Rollback** notes.
+   - **`tasks.md` (SWE + QA lens + Vertical Slicing):**
+     - **Evaluate slicing (`workflow/references/vertical-slicing.md`):**
+       - **Small / single-decision *(default)*:** Keep **1 slice in 1 PR** — no forced splitting.
+       - **Medium *(multiple behaviors, 1 reviewable PR)*:** Organize `tasks.md` into **2–4 end-to-end vertical sub-slices (`## Slice 1..N`)** shipped in **1 PR** (never horizontal `DB → API → UI → tests` batches).
+       - **Large *(multi-PR)* — apply the Production-Shippability Rule:**
+         - **Strategy 1 (Separate `<change-id>` per production milestone):** When the work contains notable milestones that can merge and ship to production independently, propose `M1..Mn`, scope the active `openspec/changes/<change-id>/` strictly to **Milestone 1's** production end state (recording `M2..Mn` under `proposal.md` Deferred Milestones / optional GitHub issues after user sign-off) so Milestone 1 archives into `openspec/specs/` immediately on merge.
+         - **Strategy 2 (Shared `<change-id>`, 1 PR per slice):** For incremental PRs toward one capability, keep end-state `specs/`/`design.md` and structure `tasks.md` into `## Slice 1..N` (`2–5` typical, `9` cap) mapping covered spec scenarios, `Sequencing`, and `Explicitly not slicing on` (or a ≥3-sentence `Inseparability rationale`), confirming `1 PR` vs. `1 PR per slice` (`active_slice: S1`) at Stage 3→4.
+     - Include observability instrumentation tasks where applicable.
      - Explicit test plan aligned with the risk-based matrix: sufficient unit tests, justified integration tests, justified E2E tests, and explicit callouts to avoid/remove low-value or mock-only tests.
      - Concrete targeted and full test-suite verification commands.
      - **Optional Manual Testing Plan (NOT a required gate):**

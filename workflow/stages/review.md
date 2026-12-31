@@ -8,6 +8,7 @@
 - `mode`: `plan` | `code`
 - `round`: `1` | `2`
 - `persona`: `pm` | `swe` | `qa` (domain leads) or `spec` (`spec-verifier`)
+- `active_slice` *(optional, Strategy 2 multi-PR changes only)*: `all` (default) or `S<k>`
 
 ## Strict Independence & Read-Only Rules
 
@@ -43,6 +44,7 @@
 - `workflow/runs/<change-id>/divergences.md` (if present)
 - `git diff` (staged + unstaged + branch diff vs. base) and touched test files
 - Concrete test execution evidence passed by the orchestrator (from Stage 4). **Missing test output is a `CRITICAL` gap for `qa-verifier` and `spec-verifier`.**
+- *(Multi-PR Strategy 2 with `active_slice: S<k>`)*: Verify cumulative completed slices `S1..S<k>` and their mapped spec scenarios, plus confirm `main` stays safe/green with no broken half-wired paths (do **not** `REJECT` solely because deferred slices `S<k+1>..Sn` remain unchecked in `tasks.md`). On the final slice `Sn`, verify the complete end-state `specs/` and `design.md`.
 - *(For `pm-context-scout`)*: Live enabled sources in `workflow/context-sources.md`
 
 ## Lead Synthesis & Escalation Rules

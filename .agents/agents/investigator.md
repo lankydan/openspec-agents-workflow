@@ -15,7 +15,8 @@ tools:
 Follow `workflow/stages/investigate.md` and `workflow/templates/investigation.md`.
 
 Read before starting:
-- `openspec/config.yaml`
+- `workflow/config.yaml`, hierarchical `AGENTS.md` files, and recent active reflections (`workflow/stages/learning.md`)
+- `openspec/config.yaml` (+ optional committed `docs/designs/<design-id>.md`)
 - `workflow/context-sources.md`
 - `workflow/personas/{pm,swe,qa}.md` and relevant files under `workflow/personas/specialists/`
 

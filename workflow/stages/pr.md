@@ -24,7 +24,7 @@
    - *Safety check:* Confirm with the human before force-pushing or modifying shared branches.
 2. Build the PR description from verified artifacts:
    - **Summary / Why:** distilled from `proposal.md`.
-   - **Key Changes & Design Decisions:** distilled from `design.md` (including YAGNI trade-offs & security/perf notes).
+   - **Key Changes & Design Decisions:** distilled from `design.md` (including YAGNI trade-offs, security/perf notes, **Observability** summary or `"N/A"`, and **Slice / Milestone context** if part of a sliced delivery).
    - **Plan Divergences:** copied from `divergences.md` (or "None").
    - **Verification Evidence:** exact test/lint/build commands + pass counts from Stage 4.
    - **Manual Testing:** concrete results + cleanup confirmation if opted in (`not requested in plan` or `skipped — <reason>` otherwise; note explicitly if any user-approved non-local write occurred).
@@ -37,12 +37,21 @@
    - `gh pr view <num> --json state,reviewDecision,statusCheckRollup,reviews,comments`
    - Fetch inline review threads (via `gh api` or `gh pr diff`).
 2. For each unresolved comment:
-   - **Clear fix / valid bug / test gap:** apply minimal fix, re-run affected tests (and full suite if non-trivial), commit & push, reply briefly referencing the commit/evidence.
+   - **Clear fix / valid bug / test gap:** apply minimal fix, re-run affected tests (and full suite if non-trivial), commit & push, reply briefly referencing the commit/evidence. If a slice/milestone handover (`workflow/runs/<change-id>/handovers/<S<k>|M<k>>.md`) exists and the fix altered an entrypoint, flag, or contract listed there, append a brief note under `## 6. Post-PR Amendments` so the next slice's fresh `implementer` sees the updated state.
    - **Disagreement / product ambiguity / scope expansion:** do **not** silently concede or expand scope—draft a factual response and ask the human before replying if the decision is material.
    - **CI failure:** inspect failing logs (`gh pr checks` / `gh run view --log-failed`), fix root cause, re-verify locally, push.
 3. Repeat until CI is green and review threads are resolved / approved.
 
 ### C. Post-Merge Archive
 Only **after** the PR is approved and merged:
-1. Run `/opsx:archive` (or `openspec archive <change-id>`) so delta specs merge into `openspec/specs/` and the change record is archived.
+1. **Check archive timing (`workflow/references/vertical-slicing.md`):**
+   - **Single-PR change or separate production-milestone `<change-id>` (Strategy 1):** Run `/opsx:archive` (or `openspec archive <change-id>`) **immediately** so `openspec/specs/` matches what just shipped to production.
+   - **Shared `<change-id>` across incremental slice PRs (Strategy 2):** Run `/opsx:archive` **only after the final slice (`Sn`) merges**; for intermediate slice PRs (`S1..Sn-1`), leave `openspec/changes/<change-id>/` active on `main` with Slice `k` tasks checked off.
 2. Verify `openspec validate --all --strict` passes if `openspec` CLI is available.
+
+### D. Compound Learning Reflection (`workflow/stages/learning.md`)
+1. Read `compound_learning` in `workflow/config.yaml`.
+2. If `enabled: true` and a **genuine surprise, preventable failure, or non-obvious domain/service insight** surfaced during the run (`signal != none`), write **one** reflection fragment (`workflow/templates/reflection.md`) to:
+   - `workflow/learning/reflections/` when `git_tracked: true` *(committed/shared across users)*, or
+   - `workflow/runs/_learning/reflections/` when `git_tracked: false` *(gitignored/local)*.
+3. **Never** edit `AGENTS.md` directly (INV-1: *agents propose; humans curate*). Mention if active unpromoted fragments exceed `curation_stale_days`.

@@ -39,7 +39,7 @@ You identify, prove reachability of, and prioritize security vulnerabilities bef
    - **A06 Vulnerable Components:** Known reachable CVEs in new/updated dependencies, unverified sources.
    - **A07 Auth Failures:** JWT signature/alg/exp/iss validation, session fixation/expiration, secure cookie flags (`HttpOnly`, `Secure`, `SameSite`).
    - **A08 Integrity Failures:** Unsafe deserialization, unsigned updates, tampered CI/CD inputs, unverified webhooks.
-   - **A09 Logging Failures:** Auth/security events logged cleanly **without** leaking secrets, tokens, passwords, or PII in logs/errors.
+   - **A09 Logging & Observability Failures:** Auth/security events emit auditable signals **without** leaking secrets, tokens, Authorization headers, passwords, or PII across structured logs, metric labels, or trace/span attributes.
    - **A10 SSRF:** Outbound URL validation, allowlists, blocking internal/metadata IP ranges (e.g., `169.254.169.254`).
 5. **Prioritize** by `severity × exploitability × blast radius` and write concrete BAD/GOOD remediations.
 

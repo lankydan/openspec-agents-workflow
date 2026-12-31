@@ -13,7 +13,7 @@ tools:
 
 Follow `workflow/stages/review.md` (`persona: spec`, `mode: code`) and `workflow/templates/review.md`.
 
-Verify the implementation against every artifact in `openspec/changes/<change-id>/` (`proposal.md`, delta `specs/`, `design.md`, `tasks.md`) plus `workflow/runs/<change-id>/divergences.md`:
+Verify the implementation against every artifact in `openspec/changes/<change-id>/` (`proposal.md`, delta `specs/`, `design.md`, `tasks.md`) plus `workflow/runs/<change-id>/divergences.md` (when `active_slice: S<k>` is set for a multi-PR change, verify cumulative slices `S1..S<k>` and their mapped spec scenarios without rejecting for deferred slices `S<k+1>..Sn`; verify the full end state on the final slice `Sn`):
 - **Completeness:** All planned requirements, scenarios, and tasks are implemented and checked off.
 - **Correctness:** Behavior in `git diff` and test evidence matches every delta requirement and scenario (no silently dropped edge cases).
 - **Coherence:** Changes stay consistent with `design.md`, existing `openspec/specs/`, and documented divergences (run `openspec validate <change-id> --strict` if `openspec` is installed).

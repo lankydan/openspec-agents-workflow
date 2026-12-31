@@ -44,6 +44,9 @@ agents:
     notes: "Mechanical gh PR creation, CI log checks, and comment hygiene."
 
   # Coordinators / Domain Leads
+  designer:
+    tier: capable
+    notes: "Design lead: delegates to read-only specialists, synthesizes full context, and authors docs/designs/<design-id>.md."
   investigator:
     tier: standard
     notes: "Coordinates parallel read-only discovery and synthesizes investigation.md."

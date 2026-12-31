@@ -18,13 +18,16 @@ rules:
     - Write concrete, testable scenarios (happy path, boundaries, error states, edge cases).
     - Do not introduce requirements that contradict existing specs unless explicitly called out as MODIFIED or REMOVED.
   design:
+    - Reference any approved upstream design document (e.g., docs/designs/<design-id>.md) when provided.
     - Reference existing codebase patterns and modules to reuse before proposing anything new.
     - Explicitly address YAGNI: note simpler alternatives considered and why any new abstraction is justified.
     - Include Performance notes (hot paths, query/IO bounds, latency/memory impact where relevant).
     - Include Security notes (auth/authz boundaries, input validation, data exposure, secrets, dependency risk).
-    - Include Maintainability & Rollback notes (blast radius, migrations, failure modes, observability).
+    - Include an explicit Observability subsection (structured logs without secrets/PII, metrics/SLOs, trace/correlation-ID propagation across async/service boundaries, alerts/dashboards — or justified "N/A — <reason>" for trivial local helpers).
+    - Include Maintainability & Rollback notes (blast radius, migrations, failure modes).
   tasks:
-    - Order tasks logically from foundational changes to integration and cleanup.
+    - Default to 1 slice in 1 PR for small/single-decision changes. For medium/large changes, apply workflow/references/vertical-slicing.md: choose either separate production-shippable milestone <change-id>s (archived immediately on merge) or ordered end-to-end vertical slices (## Slice 1..N mapping covered spec scenarios, never horizontal DB -> API -> UI -> tests batching, or a >=3-sentence Inseparability rationale).
+    - Order tasks logically and include observability instrumentation/verification steps where applicable.
     - Include an explicit test plan covering unit tests, integration tests (where appropriate), and E2E tests (where appropriate).
     - Call out any existing brittle or low-value tests to prune or update—do not plan boilerplate/mock-only tests that add no behavioral confidence.
     - End with targeted verification commands and a full relevant test-suite pass.

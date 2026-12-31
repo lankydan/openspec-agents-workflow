@@ -46,7 +46,7 @@ Extract every file path, function/symbol, API call, and technical claim; open so
   3. **Dependency & Feasibility Audit:** Check inputs/outputs/blocking order, circular deps, undocumented access/tools/permissions.
   4. **Ambiguity Scan:** Quote any step two competent engineers could interpret differently; state both interpretations and the risk.
   5. **Rollback Check:** If step N fails mid-way, is recovery explicit or assumed?
-  6. **Devil's Advocate & YAGNI:** Challenge every major decision, abstraction, interface with one caller, config knob, feature flag, or new dependency — propose the concrete simpler/deleted alternative.
+  6. **Devil's Advocate, YAGNI & Slicing Check:** Challenge every major decision, abstraction, interface with one caller, config knob, feature flag, new dependency, or vanity/noisy metric/log that no operator or alert would use — propose the concrete simpler/deleted alternative. On medium/large plans, reject **horizontal layer-slicing** (`DB → API → UI → tests`) per `workflow/references/vertical-slicing.md` (while never forcing multi-PR splitting onto small 1-PR changes).
 - **Code Review (`mode: code`):**
   - Trace real execution paths, error handling, and diffs against `design.md` / `tasks.md`.
   - Hunt for unused helpers, dead branches, over-parameterized functions, pass-through wrappers, speculative fallbacks, and bundled opportunistic refactors.
