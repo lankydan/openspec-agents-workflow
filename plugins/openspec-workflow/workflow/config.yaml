@@ -1,0 +1,26 @@
+# Workflow Configuration (Single Source of Truth)
+#
+# Model routing stays in workflow/models.yaml; external platforms stay in workflow/context-sources.md.
+
+compound_learning:
+  enabled: true
+  # true  -> write reflection fragments to workflow/learning/reflections/ (committed in git & shared across users)
+  # false -> write reflection fragments to workflow/runs/_learning/reflections/ (gitignored, local only)
+  git_tracked: true
+  # Max recent active fragments read at session start to guard the context window:
+  recent_read_limit: 15
+  # Advisory reminder threshold when active fragments wait for human promotion/archival:
+  curation_stale_days: 30
+
+slicing:
+  # Default: small/normal changes stay 1 slice in 1 PR (no forced splitting).
+  default_slices: 1
+  default_prs: 1
+  # Only applies AFTER a large/multi-decision feature qualifies for slicing
+  # (keeps agents from fragmenting large work into 15+ micro-slices):
+  when_sliced_target_range: "2-5"
+  max_slices: 9
+
+design:
+  # Committed output directory for standalone design-workflow runs:
+  directory: "docs/designs"

@@ -1,0 +1,13 @@
+{
+  "name": "openspec-workflow",
+  "displayName": "OpenSpec Multi-Agent Workflow",
+  "version": "0.1.0",
+  "description": "OpenSpec-native hierarchical multi-agent workflow with silent first-run bootstrapping, interactive design (design-workflow), 6-stage feature delivery (feature-workflow), and interactive configuration management (workflow-config).",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/lankydan/openspec-agents-workflow",
+  "suggestedPrompts": [
+    "Run feature-workflow to investigate, plan, review, implement, and ship a feature",
+    "Run design-workflow to explore options and author a design doc for a new initiative",
+    "Use workflow-config to view or customize models, compound learning, slicing, or context sources"
+  ]
+}

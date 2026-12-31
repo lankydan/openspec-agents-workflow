@@ -1,0 +1,7 @@
+# Per-change working artifacts (if tested locally inside this repo)
+workflow/runs/*
+
+# OS & editor files
+.DS_Store
+*.swp
+*.swo
